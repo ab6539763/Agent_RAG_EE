@@ -1,1 +1,61 @@
-# Agent_RAG_EE
+# Agent Platform
+
+企业级 AI Agent 编排平台，支持多 Agent 协作、工具调用、记忆管理、RAG 检索和异步任务队列。
+
+## 当前进度
+
+| 阶段 | 状态 | 说明 |
+|------|------|------|
+| Phase 1 | ✅ 完成 | 架构设计文档 + 核心模块接口定义 |
+| Phase 2 | 待开始 | core + infrastructure + llm 适配层实现 |
+| Phase 3 | 待开始 | agents (LangGraph) + tools 系统 |
+| Phase 4 | 待开始 | memory + rag 管道 |
+| Phase 5 | 待开始 | api 层 + SSE + 测试 + 部署 |
+
+## 项目结构
+
+```
+agent-platform/
+├── src/
+│   ├── api/            # 路由、中间件、依赖注入
+│   ├── service/        # 业务编排层
+│   ├── agents/         # LangGraph 图定义、节点、状态
+│   ├── tools/          # 工具注册中心与内置工具
+│   ├── memory/         # 记忆抽象与实现
+│   ├── rag/            # 检索管道
+│   ├── llm/            # 模型适配层
+│   ├── core/           # 配置、日志、异常、安全
+│   └── infrastructure/ # 数据库、Redis、队列客户端
+├── tests/
+├── deploy/
+├── docs/
+│   ├── architecture.md # 整体架构设计
+│   └── adr/            # 架构决策记录
+└── pyproject.toml
+```
+
+## 文档
+
+- [整体架构设计](docs/architecture.md)
+- [ADR-001: 分层架构](docs/adr/001-layered-architecture.md)
+- [ADR-002: LangGraph 编排](docs/adr/002-langgraph-agent-orchestration.md)
+- [ADR-003: LiteLLM 适配](docs/adr/003-litellm-llm-abstraction.md)
+- [ADR-004: 记忆策略](docs/adr/004-memory-strategy.md)
+- [ADR-005: RAG 管道](docs/adr/005-rag-pipeline.md)
+- [ADR-006: ARQ 任务队列](docs/adr/006-async-task-queue.md)
+
+## 技术栈
+
+- Python 3.11+ / FastAPI / Pydantic v2 / SQLAlchemy 2.0 (async)
+- LangGraph / LiteLLM
+- PostgreSQL + pgvector / Redis / ARQ
+- structlog / OpenTelemetry / Prometheus
+
+## 快速开始
+
+```bash
+cp .env.example .env
+# 编辑 .env 填入必要配置
+
+pip install -e ".[dev]"
+```
