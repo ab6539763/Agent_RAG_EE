@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Self
+from functools import lru_cache
+from typing import Annotated, Self
 
 from pydantic import Field, field_validator, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class AppEnv(StrEnum):
@@ -42,14 +43,19 @@ class Settings(BaseSettings):
     api_host: str = "0.0.0.0"
     api_port: int = 8000
     api_prefix: str = "/v1"
-    cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
+    cors_origins: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["http://localhost:3000"],
+    )
 
     # Security
-    secret_key: str = Field(min_length=32)
+    secret_key: str = Field(
+        default="dev-secret-key-change-in-production-32chars",
+        min_length=32,
+    )
     api_key_header: str = "X-API-Key"
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 60
-    allowed_api_keys: list[str] = Field(default_factory=list)
+    allowed_api_keys: Annotated[list[str], NoDecode] = Field(default_factory=list)
 
     # PostgreSQL
     database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/agent_platform"
@@ -130,6 +136,7 @@ class Settings(BaseSettings):
         return self.app_env == AppEnv.DEVELOPMENT
 
 
+@lru_cache
 def get_settings() -> Settings:
-    """Factory function for dependency injection of settings."""
-    return Settings()  # type: ignore[call-arg]
+    """Return cached settings singleton for dependency injection."""
+    return Settings()

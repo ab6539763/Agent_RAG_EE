@@ -7,7 +7,7 @@
 | 阶段 | 状态 | 说明 |
 |------|------|------|
 | Phase 1 | ✅ 完成 | 架构设计文档 + 核心模块接口定义 |
-| Phase 2 | 待开始 | core + infrastructure + llm 适配层实现 |
+| Phase 2 | ✅ 完成 | core + infrastructure + llm 适配层实现 |
 | Phase 3 | 待开始 | agents (LangGraph) + tools 系统 |
 | Phase 4 | 待开始 | memory + rag 管道 |
 | Phase 5 | 待开始 | api 层 + SSE + 测试 + 部署 |

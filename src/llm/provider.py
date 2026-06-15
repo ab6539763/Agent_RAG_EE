@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from enum import StrEnum
+from typing import TypeVar
 
 from src.llm.models import (
     CompletionRequest,
@@ -13,6 +14,8 @@ from src.llm.models import (
     EmbeddingResponse,
     StreamChunk,
 )
+
+T = TypeVar("T")
 
 
 class CircuitState(StrEnum):
@@ -27,7 +30,11 @@ class RetryPolicy(ABC):
     """Abstract retry policy with exponential backoff for LLM calls."""
 
     @abstractmethod
-    async def execute(self, operation: str, coro_factory: object) -> object:
+    async def execute(
+        self,
+        operation: str,
+        coro_factory: Callable[[], Awaitable[T]],
+    ) -> T:
         """Execute an async operation with retry logic.
 
         Args:

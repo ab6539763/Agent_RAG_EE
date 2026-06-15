@@ -1,5 +1,7 @@
 """LLM provider abstraction layer."""
 
+from src.llm.circuit_breaker import RedisCircuitBreaker
+from src.llm.litellm_provider import LiteLLMProvider
 from src.llm.models import (
     CompletionRequest,
     CompletionResponse,
@@ -12,12 +14,17 @@ from src.llm.models import (
     ToolCall,
     ToolDefinition,
 )
-from src.llm.provider import CircuitBreaker, LLMProvider, RetryPolicy
+from src.llm.provider import CircuitBreaker, CircuitState, LLMProvider, RetryPolicy
+from src.llm.retry import ExponentialRetryPolicy
 
 __all__ = [
     "LLMProvider",
+    "LiteLLMProvider",
     "RetryPolicy",
+    "ExponentialRetryPolicy",
     "CircuitBreaker",
+    "RedisCircuitBreaker",
+    "CircuitState",
     "Message",
     "MessageRole",
     "ToolCall",

@@ -80,7 +80,7 @@ TaskHandler = Callable[..., Coroutine[Any, Any, Any]]
 
 
 class TaskQueue(ABC):
-    """Abstract async task queue (ARQ implementation in Phase 2)."""
+    """Abstract async task queue."""
 
     @abstractmethod
     async def enqueue(self, task: TaskDefinition) -> UUID:
