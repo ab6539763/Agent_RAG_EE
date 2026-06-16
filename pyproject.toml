@@ -52,10 +52,10 @@ packages = ["src"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
-addopts = "--cov=src/core --cov=src/llm --cov-report=term-missing --cov-fail-under=80"
+addopts = "--cov=src/core --cov=src/llm --cov=src/agents --cov=src/tools --cov-report=term-missing --cov-fail-under=80"
 
 [tool.coverage.run]
-source = ["src/core", "src/llm"]
+source = ["src/core", "src/llm", "src/agents", "src/tools"]
 
 [tool.coverage.report]
 fail_under = 80

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Annotated, Any, TypedDict
 from uuid import UUID
 
+from langchain_core.messages import AnyMessage
 from langgraph.graph.message import add_messages
 from pydantic import BaseModel, Field
 
@@ -44,7 +45,7 @@ class AgentState(TypedDict, total=False):
     run_id: str
     session_id: str
     tenant_id: str
-    messages: Annotated[list[Message], add_messages]
+    messages: Annotated[list[AnyMessage], add_messages]
     iteration: int
     max_iterations: int
     tool_results: list[ToolExecutionResult]

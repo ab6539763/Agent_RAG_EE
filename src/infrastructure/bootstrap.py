@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from src.agents.factory import DefaultAgentGraphFactory
 from src.core.auth import DefaultPermissionChecker, JWTAuthenticator
 from src.core.config import Settings
 from src.core.health import PlatformHealthChecker
@@ -16,6 +17,7 @@ from src.infrastructure.redis import RedisClientImpl
 from src.llm.circuit_breaker import RedisCircuitBreaker
 from src.llm.litellm_provider import LiteLLMProvider
 from src.llm.retry import ExponentialRetryPolicy
+from src.tools import DefaultToolRegistry, register_builtin_tools
 
 
 @dataclass
@@ -27,6 +29,8 @@ class InfrastructureContainer:
     redis: RedisClientImpl
     task_queue: ArqTaskQueue
     llm_provider: LiteLLMProvider
+    tool_registry: DefaultToolRegistry
+    agent_graph_factory: DefaultAgentGraphFactory
     authenticator: JWTAuthenticator
     permission_checker: DefaultPermissionChecker
     prompt_guard: DefaultPromptGuard
@@ -72,6 +76,15 @@ async def create_infrastructure(settings: Settings) -> InfrastructureContainer:
     )
     authenticator = JWTAuthenticator(settings)
     health_checker = PlatformHealthChecker(db_factory=db_factory, redis=redis)
+    permission_checker = DefaultPermissionChecker()
+    prompt_guard = DefaultPromptGuard()
+    tool_registry = DefaultToolRegistry(permission_checker)
+    register_builtin_tools(tool_registry)
+    agent_graph_factory = DefaultAgentGraphFactory(
+        llm_provider,
+        tool_registry,
+        prompt_guard=prompt_guard,
+    )
 
     return InfrastructureContainer(
         settings=settings,
@@ -79,9 +92,11 @@ async def create_infrastructure(settings: Settings) -> InfrastructureContainer:
         redis=redis,
         task_queue=task_queue,
         llm_provider=llm_provider,
+        tool_registry=tool_registry,
+        agent_graph_factory=agent_graph_factory,
         authenticator=authenticator,
-        permission_checker=DefaultPermissionChecker(),
-        prompt_guard=DefaultPromptGuard(),
+        permission_checker=permission_checker,
+        prompt_guard=prompt_guard,
         tracer=OpenTelemetryTracer(settings),
         meter=PrometheusMeter(),
         health_checker=health_checker,

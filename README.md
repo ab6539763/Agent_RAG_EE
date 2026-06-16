@@ -8,7 +8,7 @@
 |------|------|------|
 | Phase 1 | ✅ 完成 | 架构设计文档 + 核心模块接口定义 |
 | Phase 2 | ✅ 完成 | core + infrastructure + llm 适配层实现 |
-| Phase 3 | 待开始 | agents (LangGraph) + tools 系统 |
+| Phase 3 | ✅ 完成 | agents (LangGraph) + tools 系统 |
 | Phase 4 | 待开始 | memory + rag 管道 |
 | Phase 5 | 待开始 | api 层 + SSE + 测试 + 部署 |
 
@@ -58,4 +58,19 @@ cp .env.example .env
 # 编辑 .env 填入必要配置
 
 pip install -e ".[dev]"
+
+# 运行单元测试
+pytest tests/ -v
 ```
+
+## Phase 3 实现概览
+
+### Agent 编排 (LangGraph)
+- `ReActGraph` — think → act → observe 循环
+- `PlannerExecutorGraph` — 规划 → 逐步执行 → 综合
+- `MultiAgentGraph` — Supervisor 调度 Researcher / Writer
+- `DefaultAgentGraphFactory` — 图单例缓存与统一入口
+
+### 工具系统
+- `DefaultToolRegistry` — 动态注册、权限校验、审计日志
+- 内置工具：`calculator`、`current_time`、`echo`

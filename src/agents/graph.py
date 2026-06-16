@@ -83,7 +83,13 @@ class AgentGraph(ABC):
         ...
 
     @abstractmethod
-    def get_initial_state(self, config: AgentRunConfig) -> AgentState:
+    def get_initial_state(
+        self,
+        config: AgentRunConfig,
+        user_message: str,
+        *,
+        run_id: str | None = None,
+    ) -> AgentState:
         """Build the initial graph state from run configuration."""
         ...
 
