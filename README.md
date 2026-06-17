@@ -122,3 +122,23 @@ python -m src.worker_main
 docker compose -f deploy/docker-compose.yml up
 ```
 
+### K8s 部署与压测
+
+```bash
+# 完整 K8s 栈（含 Postgres/Redis/API/Worker）
+kubectl apply -f deploy/k8s/deployment.yaml
+
+# 一键部署 + 压测（kind 不可用时自动回退到 Docker 拓扑模拟）
+bash deploy/scripts/k8s-deploy-test.sh
+
+# 仅 Docker 拓扑模拟 + 压测
+bash deploy/scripts/docker-stack-test.sh
+
+# 自定义压测
+python3 deploy/scripts/load_test.py \
+  --base-url http://127.0.0.1:8000 \
+  --api-key k8s-loadtest-api-key \
+  --concurrency 100 \
+  --requests 5000
+```
+

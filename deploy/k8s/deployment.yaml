@@ -9,11 +9,13 @@ metadata:
   name: agent-platform-config
   namespace: agent-platform
 data:
-  APP_ENV: production
+  APP_ENV: staging
   API_HOST: "0.0.0.0"
   API_PORT: "8000"
   PROMETHEUS_ENABLED: "true"
   OTEL_ENABLED: "false"
+  UVICORN_WORKERS: "2"
+  LOG_LEVEL: "INFO"
 ---
 apiVersion: v1
 kind: Secret
@@ -22,11 +24,118 @@ metadata:
   namespace: agent-platform
 type: Opaque
 stringData:
-  SECRET_KEY: change-me-to-a-random-secret-key-in-production
+  SECRET_KEY: "k8s-test-secret-key-must-be-32-chars-min"
   DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/agent_platform
   REDIS_URL: redis://redis:6379/0
   ARQ_REDIS_URL: redis://redis:6379/1
-  ALLOWED_API_KEYS: '["replace-with-production-api-key"]'
+  ALLOWED_API_KEYS: '["k8s-loadtest-api-key"]'
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: agent-platform
+spec:
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: agent-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: pgvector/pgvector:pg16
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: postgres
+            - name: POSTGRES_PASSWORD
+              value: postgres
+            - name: POSTGRES_DB
+              value: agent_platform
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres"]
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: agent-platform
+spec:
+  selector:
+    app: redis
+  ports:
+    - port: 6379
+      targetPort: 6379
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: agent-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          ports:
+            - containerPort: 6379
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -45,6 +154,15 @@ spec:
       labels:
         app: agent-platform-api
     spec:
+      initContainers:
+        - name: wait-for-deps
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              until nc -z postgres 5432; do echo waiting for postgres; sleep 2; done
+              until nc -z redis 6379; do echo waiting for redis; sleep 2; done
       containers:
         - name: api
           image: agent-platform:latest
@@ -56,6 +174,12 @@ spec:
                 name: agent-platform-config
             - secretRef:
                 name: agent-platform-secrets
+          startupProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+            failureThreshold: 30
+            periodSeconds: 5
           livenessProbe:
             httpGet:
               path: /health
@@ -106,6 +230,15 @@ spec:
       labels:
         app: agent-platform-worker
     spec:
+      initContainers:
+        - name: wait-for-deps
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              until nc -z postgres 5432; do echo waiting for postgres; sleep 2; done
+              until nc -z redis 6379; do echo waiting for redis; sleep 2; done
       containers:
         - name: worker
           image: agent-platform:latest
@@ -124,24 +257,16 @@ spec:
               cpu: "1"
               memory: 1Gi
 ---
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: v1
+kind: Service
 metadata:
-  name: agent-platform-ingress
+  name: agent-platform-api-nodeport
   namespace: agent-platform
-  annotations:
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
-    nginx.ingress.kubernetes.io/proxy-buffering: "off"
 spec:
-  ingressClassName: nginx
-  rules:
-    - host: agent-platform.example.com
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: agent-platform-api
-                port:
-                  number: 80
+  type: NodePort
+  selector:
+    app: agent-platform-api
+  ports:
+    - port: 80
+      targetPort: 8000
+      nodePort: 30080
