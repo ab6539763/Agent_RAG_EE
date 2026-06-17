@@ -91,6 +91,7 @@ class Settings(BaseSettings):
     rag_vector_top_k: int = 20
     rag_bm25_top_k: int = 20
     rag_rerank_top_k: int = 5
+    embedding_dimension: int = 1536
 
     # Task Queue
     arq_redis_url: str = "redis://localhost:6379/1"

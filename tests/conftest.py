@@ -63,6 +63,9 @@ class InMemoryRedis:
             if key in self._hashes:
                 del self._hashes[key]
                 count += 1
+            if key in self._lists:
+                del self._lists[key]
+                count += 1
         return count
 
     async def exists(self, *keys: str) -> int:

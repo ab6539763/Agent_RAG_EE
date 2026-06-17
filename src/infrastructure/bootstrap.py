@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from sqlalchemy import text
+
 from src.agents.factory import DefaultAgentGraphFactory
 from src.core.auth import DefaultPermissionChecker, JWTAuthenticator
 from src.core.config import Settings
@@ -17,6 +19,19 @@ from src.infrastructure.redis import RedisClientImpl
 from src.llm.circuit_breaker import RedisCircuitBreaker
 from src.llm.litellm_provider import LiteLLMProvider
 from src.llm.retry import ExponentialRetryPolicy
+from src.memory import (
+    DefaultMemoryManager,
+    LLMMemoryCompressor,
+    PgVectorLongTermMemory,
+    RedisShortTermMemory,
+)
+from src.rag import (
+    CompositeReranker,
+    DefaultHybridRetriever,
+    DefaultRAGPipeline,
+    PostgresBM25Retriever,
+    PgVectorRetriever,
+)
 from src.tools import DefaultToolRegistry, register_builtin_tools
 
 
@@ -31,6 +46,8 @@ class InfrastructureContainer:
     llm_provider: LiteLLMProvider
     tool_registry: DefaultToolRegistry
     agent_graph_factory: DefaultAgentGraphFactory
+    memory_manager: DefaultMemoryManager
+    rag_pipeline: DefaultRAGPipeline
     authenticator: JWTAuthenticator
     permission_checker: DefaultPermissionChecker
     prompt_guard: DefaultPromptGuard
@@ -39,8 +56,9 @@ class InfrastructureContainer:
     health_checker: PlatformHealthChecker
 
     async def startup(self) -> None:
-        """Initialize connections and database schema."""
+        """Initialize connections, extensions, and database schema."""
         async with self.db_factory.engine.begin() as conn:
+            await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
             await conn.run_sync(Base.metadata.create_all)
         await self.task_queue.connect()
 
@@ -85,6 +103,31 @@ async def create_infrastructure(settings: Settings) -> InfrastructureContainer:
         tool_registry,
         prompt_guard=prompt_guard,
     )
+    short_term = RedisShortTermMemory(redis, ttl=settings.redis_session_ttl)
+    long_term = PgVectorLongTermMemory(db_factory)
+    compressor = LLMMemoryCompressor(llm_provider, settings)
+    memory_manager = DefaultMemoryManager(
+        short_term=short_term,
+        long_term=long_term,
+        compressor=compressor,
+        llm=llm_provider,
+        settings=settings,
+    )
+    vector_retriever = PgVectorRetriever(db_factory)
+    bm25_retriever = PostgresBM25Retriever(db_factory)
+    hybrid_retriever = DefaultHybridRetriever(
+        vector_retriever,
+        bm25_retriever,
+        llm_provider,
+        settings,
+    )
+    rag_pipeline = DefaultRAGPipeline(
+        db_factory=db_factory,
+        llm=llm_provider,
+        retriever=hybrid_retriever,
+        reranker=CompositeReranker(),
+        settings=settings,
+    )
 
     return InfrastructureContainer(
         settings=settings,
@@ -94,6 +137,8 @@ async def create_infrastructure(settings: Settings) -> InfrastructureContainer:
         llm_provider=llm_provider,
         tool_registry=tool_registry,
         agent_graph_factory=agent_graph_factory,
+        memory_manager=memory_manager,
+        rag_pipeline=rag_pipeline,
         authenticator=authenticator,
         permission_checker=permission_checker,
         prompt_guard=prompt_guard,

@@ -9,7 +9,7 @@
 | Phase 1 | ✅ 完成 | 架构设计文档 + 核心模块接口定义 |
 | Phase 2 | ✅ 完成 | core + infrastructure + llm 适配层实现 |
 | Phase 3 | ✅ 完成 | agents (LangGraph) + tools 系统 |
-| Phase 4 | 待开始 | memory + rag 管道 |
+| Phase 4 | ✅ 完成 | memory + rag 管道 |
 | Phase 5 | 待开始 | api 层 + SSE + 测试 + 部署 |
 
 ## 项目结构
@@ -74,3 +74,18 @@ pytest tests/ -v
 ### 工具系统
 - `DefaultToolRegistry` — 动态注册、权限校验、审计日志
 - 内置工具：`calculator`、`current_time`、`echo`
+
+## Phase 4 实现概览
+
+### 记忆系统
+- `RedisShortTermMemory` — 会话轮次存储（Redis List + TTL）
+- `PgVectorLongTermMemory` — 向量语义检索（pgvector）
+- `LLMMemoryCompressor` — 超长上下文自动摘要压缩
+- `DefaultMemoryManager` — 双层记忆编排与上下文组装
+
+### RAG 管道
+- `TextDocumentParser` + `RecursiveTextChunker` — 文档解析与分块
+- `PgVectorRetriever` + `PostgresBM25Retriever` — 向量 + 全文检索
+- `DefaultHybridRetriever` — RRF 融合
+- `CompositeReranker` — 多信号重排序
+- `DefaultRAGPipeline` — 完整入库与检索流程
