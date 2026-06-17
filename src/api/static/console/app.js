@@ -14,7 +14,6 @@ const NAV = [
 
 const state = {
   page: "overview",
-  apiKey: localStorage.getItem("ap_api_key") || "",
   overview: null,
   endpoints: [],
 };
@@ -23,9 +22,7 @@ const $ = (sel) => document.querySelector(sel);
 const content = () => $("#content");
 
 function headers() {
-  const h = { "Content-Type": "application/json" };
-  if (state.apiKey) h["X-API-Key"] = state.apiKey;
-  return h;
+  return { "Content-Type": "application/json" };
 }
 
 async function api(path, opts = {}) {
@@ -74,8 +71,7 @@ async function render() {
       case "settings": await renderSettings(); break;
     }
   } catch (err) {
-    content().innerHTML = `<div class="alert alert-error">${esc(err.message)}</div>
-      <p class="sub">请确认 API Key 具有 admin 权限并已保存。</p>`;
+    content().innerHTML = `<div class="alert alert-error">${esc(err.message)}</div>`;
   }
 }
 
@@ -401,7 +397,7 @@ function renderRag() {
     if (!file) return;
     const fd = new FormData();
     fd.append("file", file);
-    const res = await fetch("/v1/rag/documents", { method: "POST", headers: { "X-API-Key": state.apiKey }, body: fd });
+    const res = await fetch("/v1/rag/documents", { method: "POST", body: fd });
     const data = await res.json();
     $("#uploadResult").innerHTML = res.ok
       ? `<div class="alert alert-info">上传成功: ${esc(data.filename)}</div>`
@@ -473,12 +469,5 @@ async function renderSettings() {
 }
 
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
-
-$("#apiKey").value = state.apiKey;
-$("#saveKey").onclick = () => {
-  state.apiKey = $("#apiKey").value.trim();
-  localStorage.setItem("ap_api_key", state.apiKey);
-  render();
-};
 
 render();

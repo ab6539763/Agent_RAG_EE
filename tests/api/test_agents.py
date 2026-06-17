@@ -7,8 +7,8 @@ from httpx import AsyncClient
 
 
 @pytest.mark.asyncio
-async def test_run_agent_requires_auth(client: AsyncClient) -> None:
-    response = await client.post(
+async def test_run_agent_requires_auth(production_client: AsyncClient) -> None:
+    response = await production_client.post(
         "/v1/agents/run",
         json={"message": "Hello", "stream": False},
     )

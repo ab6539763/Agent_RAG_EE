@@ -9,7 +9,7 @@ from fastapi import Depends, Request
 from src.api.container import AppContainer
 from src.core.config import Settings, get_settings
 from src.core.exceptions import AuthenticationError
-from src.core.security import AuthenticatedUser
+from src.core.security import AuthenticatedUser, DEV_USER_PERMISSIONS
 from src.service.agent_service import AgentService
 from src.service.rag_service import RAGService
 from src.service.task_service import TaskService
@@ -36,7 +36,7 @@ ContainerDep = Annotated[AppContainer, Depends(get_container)]
 
 
 async def get_current_user(request: Request, container: ContainerDep) -> AuthenticatedUser:
-    """Authenticate the caller via API key or JWT bearer token."""
+    """Authenticate via API key / JWT; development mode allows open access."""
     settings = container.settings
     api_key = request.headers.get(settings.api_key_header)
     if api_key:
@@ -47,6 +47,14 @@ async def get_current_user(request: Request, container: ContainerDep) -> Authent
         token = authorization[7:].strip()
         if token:
             return await container.authenticator.authenticate_jwt(token)
+
+    if settings.is_development:
+        return AuthenticatedUser(
+            user_id="dev-local",
+            tenant_id="default",
+            permissions=list(DEV_USER_PERMISSIONS),
+            auth_method="dev",
+        )
 
     raise AuthenticationError("Missing or invalid authentication credentials")
 

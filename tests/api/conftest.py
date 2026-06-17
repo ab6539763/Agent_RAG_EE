@@ -169,6 +169,31 @@ async def client(settings: Settings, test_container: TestAppContainer) -> AsyncI
 
 
 @pytest.fixture
+async def production_client(test_container):
+    """HTTP client with production auth enforced (no dev auto-login)."""
+    from httpx import ASGITransport
+
+    from src.core.config import AppEnv, Settings
+
+    original = test_container.infra.settings
+    prod_settings = Settings(
+        **{
+            **original.model_dump(),
+            "app_env": AppEnv.PRODUCTION,
+            "allowed_api_keys": original.allowed_api_keys or ["test-api-key"],
+        },
+    )
+    test_container.infra.settings = prod_settings
+
+    app = create_app(settings=prod_settings, container=test_container)
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as http_client:
+        yield http_client
+
+    test_container.infra.settings = original
+
+
+@pytest.fixture
 def auth_headers() -> dict[str, str]:
     """API key auth headers for tests."""
     return {"X-API-Key": "test-api-key"}

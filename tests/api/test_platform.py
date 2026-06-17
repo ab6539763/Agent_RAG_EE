@@ -7,6 +7,13 @@ from httpx import AsyncClient
 
 
 @pytest.mark.asyncio
+async def test_platform_overview_without_key_in_dev(client: AsyncClient) -> None:
+    """Development mode allows console API without credentials."""
+    response = await client.get("/platform/overview")
+    assert response.status_code == 200
+
+
+@pytest.mark.asyncio
 async def test_platform_overview(client: AsyncClient, auth_headers: dict[str, str]) -> None:
     response = await client.get("/platform/overview", headers=auth_headers)
     assert response.status_code == 200
@@ -39,6 +46,6 @@ async def test_console_static(client: AsyncClient) -> None:
 
 
 @pytest.mark.asyncio
-async def test_platform_requires_auth(client: AsyncClient) -> None:
-    response = await client.get("/platform/overview")
+async def test_platform_requires_auth(production_client: AsyncClient) -> None:
+    response = await production_client.get("/platform/overview")
     assert response.status_code == 401

@@ -55,7 +55,9 @@ class Settings(BaseSettings):
     api_key_header: str = "X-API-Key"
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 60
-    allowed_api_keys: Annotated[list[str], NoDecode] = Field(default_factory=list)
+    allowed_api_keys: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["dev-local-key"],
+    )
 
     # PostgreSQL
     database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/agent_platform"

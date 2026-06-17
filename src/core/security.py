@@ -23,7 +23,17 @@ class AuthenticatedUser(BaseModel):
     user_id: str
     tenant_id: str
     permissions: list[str] = Field(default_factory=list)
-    auth_method: str = Field(description="api_key or jwt")
+    auth_method: str = Field(description="api_key, jwt, or dev")
+
+
+DEV_USER_PERMISSIONS = (
+    "admin",
+    "platform:access",
+    "agent:run",
+    "rag:read",
+    "rag:write",
+    "tools:use",
+)
 
 
 @runtime_checkable

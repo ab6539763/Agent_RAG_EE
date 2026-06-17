@@ -109,22 +109,28 @@ pytest tests/ -v
 - `deploy/docker-compose.yml` — API + Worker + Postgres + Redis
 - `deploy/k8s/deployment.yaml` — Kubernetes 部署清单
 
-### 可视化 Console 平台
+### 可视化 Console
 
-访问 **http://localhost:8000/console/** 打开综合开发测试管理平台：
+```bash
+uvicorn src.main:app --reload
+# 浏览器打开 http://localhost:8000/console/  即可，开发环境免登录
+```
 
-| 模块 | 功能 |
-|------|------|
-| 概览 | 健康状态、组件监控、功能导航 |
-| Agent 调试 | SSE 流式执行、同步执行 |
-| API 探索 | OpenAPI 端点列表与试用 |
-| 测试中心 | 一键运行 Pytest、查看覆盖率 |
-| 压测中心 | 配置并发压测、查看 RPS/延迟 |
-| RAG 管理 | 文档上传、检索测试 |
-| 任务管理 | 异步任务提交 |
-| 指标监控 | Prometheus 指标摘要 |
+一个页面搞定：Agent 调试、API 探索、跑测试、压测、RAG、任务管理。
 
-Console API 需要 `platform:access` 权限（API Key 默认已包含）。
+生产环境（`APP_ENV=production`）需在请求头携带 `X-API-Key`（配置在 `ALLOWED_API_KEYS`）。
+
+### 模型 Key（可选，仅 Agent/RAG 推理需要）
+
+在 `.env` 里配置即可，Console 不用管：
+
+```bash
+OPENAI_API_KEY=sk-...          # OpenAI 模型 + Embedding
+ANTHROPIC_API_KEY=sk-ant-...   # Claude（可选）
+LLM_DEFAULT_MODEL=openai/gpt-4o-mini
+```
+
+未配置模型 Key 时，Console 仍可用，Agent 推理会失败，RAG 自动降级为关键词检索。
 
 
 ```bash
