@@ -28,6 +28,7 @@ dependencies = [
     "passlib[bcrypt]>=1.7.4",
     "httpx>=0.28.0",
     "sse-starlette>=2.1.0",
+    "python-multipart>=0.0.9",
     "pgvector>=0.3.6",
     "tenacity>=9.0.0",
 ]
@@ -52,10 +53,10 @@ packages = ["src"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
-addopts = "--cov=src/core --cov=src/llm --cov=src/agents --cov=src/tools --cov=src/memory --cov=src/rag --cov-report=term-missing --cov-fail-under=80"
+addopts = "--cov=src/core --cov=src/llm --cov=src/agents --cov=src/tools --cov=src/memory --cov=src/rag --cov=src/api --cov=src/service --cov-report=term-missing --cov-fail-under=80"
 
 [tool.coverage.run]
-source = ["src/core", "src/llm", "src/agents", "src/tools", "src/memory", "src/rag"]
+source = ["src/core", "src/llm", "src/agents", "src/tools", "src/memory", "src/rag", "src/api", "src/service"]
 
 [tool.coverage.report]
 fail_under = 80

@@ -100,6 +100,13 @@ class AuthenticationError(AgentPlatformError):
     status_code = 401
 
 
+class ValidationError(AgentPlatformError):
+    """Raised when input validation fails at the service layer."""
+
+    code = ErrorCode.VALIDATION_ERROR
+    status_code = 422
+
+
 class AuthorizationError(AgentPlatformError):
     """Raised when the user lacks required permissions."""
 
@@ -234,4 +241,11 @@ class TaskApprovalRequiredError(TaskError):
     """Raised when an action requires pending human approval."""
 
     code = ErrorCode.TASK_APPROVAL_REQUIRED
+    status_code = 409
+
+
+class ConflictError(AgentPlatformError):
+    """Raised when a resource conflict occurs."""
+
+    code = ErrorCode.CONFLICT
     status_code = 409

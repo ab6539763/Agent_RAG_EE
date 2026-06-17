@@ -10,7 +10,7 @@
 | Phase 2 | ✅ 完成 | core + infrastructure + llm 适配层实现 |
 | Phase 3 | ✅ 完成 | agents (LangGraph) + tools 系统 |
 | Phase 4 | ✅ 完成 | memory + rag 管道 |
-| Phase 5 | 待开始 | api 层 + SSE + 测试 + 部署 |
+| Phase 5 | ✅ 完成 | api 层 + SSE + 测试 + 部署 |
 
 ## 项目结构
 
@@ -88,4 +88,37 @@ pytest tests/ -v
 - `PgVectorRetriever` + `PostgresBM25Retriever` — 向量 + 全文检索
 - `DefaultHybridRetriever` — RRF 融合
 - `CompositeReranker` — 多信号重排序
-- `DefaultRAGPipeline` — 完整入库与检索流程
+## Phase 5 实现概览
+
+### API 层
+- `create_app()` — FastAPI 应用工厂，生命周期管理
+- `/health`, `/ready`, `/metrics` — 健康检查与 Prometheus 指标
+- `/v1/agents/run` — Agent 执行（SSE 流式 / JSON 同步）
+- `/v1/agents/tasks/*` — 异步任务提交、查询、审批、取消
+- `/v1/rag/*` — 文档上传、检索、列表
+- `/v1/tools` — 工具列表与动态注册
+- API Key + JWT 认证，统一异常处理
+
+### Service 层
+- `DefaultAgentService` — 记忆加载、Prompt 防护、流式执行、指标记录
+- `DefaultRAGService` — RAG 管道编排
+- `DefaultTaskService` — ARQ 异步任务管理
+
+### 部署
+- `deploy/Dockerfile` — 容器镜像
+- `deploy/docker-compose.yml` — API + Worker + Postgres + Redis
+- `deploy/k8s/deployment.yaml` — Kubernetes 部署清单
+
+### 启动方式
+
+```bash
+# API 服务
+uvicorn src.main:app --host 0.0.0.0 --port 8000
+
+# ARQ Worker
+python -m src.worker_main
+
+# Docker Compose
+docker compose -f deploy/docker-compose.yml up
+```
+
