@@ -24,7 +24,7 @@ class JWTAuthenticator:
         return AuthenticatedUser(
             user_id=f"apikey:{api_key[:8]}",
             tenant_id="default",
-            permissions=["agent:run", "rag:read", "rag:write", "tools:use"],
+            permissions=["agent:run", "rag:read", "rag:write", "tools:use", "platform:access", "admin"],
             auth_method="api_key",
         )
 

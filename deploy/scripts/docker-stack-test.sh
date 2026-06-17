@@ -51,6 +51,14 @@ sleep 15
 curl -sf http://127.0.0.1:8000/health >/dev/null
 curl -sf http://127.0.0.1:8000/ready >/dev/null
 
+log "Smoke test: platform console"
+curl -sf http://127.0.0.1:8000/console/ | head -c 200
+echo
+
+log "Smoke test: platform overview"
+curl -sf -H "X-API-Key: $API_KEY" http://127.0.0.1:8000/platform/overview | head -c 300
+echo
+
 log "Running load test on replica :8000"
 python3 "$ROOT/deploy/scripts/load_test.py" \
   --base-url http://127.0.0.1:8000 \

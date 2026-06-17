@@ -23,6 +23,7 @@ from src.core.metrics import PrometheusMeter
 from src.infrastructure.queue import TaskStatus
 from src.llm.models import Message, MessageRole, TokenUsage
 from src.rag.models import DocumentStatus
+from src.platform.service import PlatformConsoleService
 from src.service.container import ServiceContainer
 
 
@@ -145,7 +146,16 @@ def test_container(
         task_service=mock_task_service,
     )
 
-    container = TestAppContainer(infra=infra, services=services)
+    platform_service = PlatformConsoleService(
+        settings=settings,
+        health_checker=infra.health_checker,
+    )
+
+    container = TestAppContainer(
+        infra=infra,
+        services=services,
+        platform_service=platform_service,
+    )
     return container
 
 

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Platform Console</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <div class="brand-title">Agent Platform</div>
+          <div class="brand-sub">Dev · Test · Ops Console</div>
+        </div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="sidebar-footer">
+        <label class="field-label">API Key</label>
+        <input id="apiKey" type="password" placeholder="X-API-Key" class="input" />
+        <button id="saveKey" class="btn btn-ghost btn-sm">保存</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <h1 id="pageTitle">概览</h1>
+        <div class="topbar-actions">
+          <span id="healthBadge" class="badge badge-muted">—</span>
+          <span id="versionBadge" class="badge badge-muted">v—</span>
+        </div>
+      </header>
+      <section id="content" class="content"></section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

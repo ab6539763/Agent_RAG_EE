@@ -86,6 +86,8 @@ async def worker(
         ("GET", "/ready", None, None, "ready"),
         ("GET", "/metrics", None, None, "metrics"),
         ("GET", "/v1/tools", headers, None, "tools"),
+        ("GET", "/console/", None, None, "console"),
+        ("GET", "/platform/overview", headers, None, "platform_overview"),
         (
             "POST",
             "/v1/rag/search",
@@ -114,6 +116,8 @@ async def run_load_test(
         "ready": EndpointResult("ready"),
         "metrics": EndpointResult("metrics"),
         "tools": EndpointResult("tools"),
+        "console": EndpointResult("console"),
+        "platform_overview": EndpointResult("platform_overview"),
         "rag_search": EndpointResult("rag_search"),
     }
     semaphore = asyncio.Semaphore(concurrency)

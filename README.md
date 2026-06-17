@@ -109,7 +109,23 @@ pytest tests/ -v
 - `deploy/docker-compose.yml` — API + Worker + Postgres + Redis
 - `deploy/k8s/deployment.yaml` — Kubernetes 部署清单
 
-### 启动方式
+### 可视化 Console 平台
+
+访问 **http://localhost:8000/console/** 打开综合开发测试管理平台：
+
+| 模块 | 功能 |
+|------|------|
+| 概览 | 健康状态、组件监控、功能导航 |
+| Agent 调试 | SSE 流式执行、同步执行 |
+| API 探索 | OpenAPI 端点列表与试用 |
+| 测试中心 | 一键运行 Pytest、查看覆盖率 |
+| 压测中心 | 配置并发压测、查看 RPS/延迟 |
+| RAG 管理 | 文档上传、检索测试 |
+| 任务管理 | 异步任务提交 |
+| 指标监控 | Prometheus 指标摘要 |
+
+Console API 需要 `platform:access` 权限（API Key 默认已包含）。
+
 
 ```bash
 # API 服务

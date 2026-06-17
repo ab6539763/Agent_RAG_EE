@@ -29,6 +29,7 @@ stringData:
   REDIS_URL: redis://redis:6379/0
   ARQ_REDIS_URL: redis://redis:6379/1
   ALLOWED_API_KEYS: '["k8s-loadtest-api-key"]'
+  PLATFORM_CONSOLE_ENABLED: "true"
 ---
 apiVersion: v1
 kind: Service

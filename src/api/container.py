@@ -22,7 +22,7 @@ from src.service.agent_service import AgentService
 from src.service.container import ServiceContainer, create_services
 from src.service.rag_service import RAGService
 from src.service.task_service import TaskService
-from src.agents.graph import AgentGraphFactory
+from src.platform.service import PlatformConsoleService
 from src.tools.registry import ToolRegistry
 
 
@@ -32,6 +32,7 @@ class AppContainer:
 
     infra: InfrastructureContainer
     services: ServiceContainer
+    platform_service: PlatformConsoleService
 
     @property
     def settings(self) -> Settings:
@@ -119,4 +120,8 @@ async def create_app_container(settings: Settings | None = None) -> AppContainer
     resolved = settings or get_settings()
     infra = await create_infrastructure(resolved)
     services = create_services(infra)
-    return AppContainer(infra=infra, services=services)
+    platform_service = PlatformConsoleService(
+        settings=resolved,
+        health_checker=infra.health_checker,
+    )
+    return AppContainer(infra=infra, services=services, platform_service=platform_service)

@@ -107,6 +107,13 @@ class ValidationError(AgentPlatformError):
     status_code = 422
 
 
+class NotFoundError(AgentPlatformError):
+    """Raised when a requested resource is not found."""
+
+    code = ErrorCode.NOT_FOUND
+    status_code = 404
+
+
 class AuthorizationError(AgentPlatformError):
     """Raised when the user lacks required permissions."""
 
