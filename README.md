@@ -11,8 +11,12 @@
 | Phase 3 | ✅ 完成 | agents (LangGraph) + tools 系统 |
 | Phase 4 | ✅ 完成 | memory + rag 管道 |
 | Phase 5 | ✅ 完成 | api 层 + SSE + 测试 + 部署 |
+| Phase 6 | ✅ 完成 | 可视化 Console 开发测试运维平台 |
 
-## 项目结构
+## 文档
+
+- **[从 0 到 1 开发手册（中文版）](docs/开发手册_中文版.md)** ← 推荐从这里开始
+- [整体架构设计](docs/architecture.md)
 
 ```
 agent-platform/
@@ -34,9 +38,7 @@ agent-platform/
 └── pyproject.toml
 ```
 
-## 文档
-
-- [整体架构设计](docs/architecture.md)
+## 架构与设计文档
 - [ADR-001: 分层架构](docs/adr/001-layered-architecture.md)
 - [ADR-002: LangGraph 编排](docs/adr/002-langgraph-agent-orchestration.md)
 - [ADR-003: LiteLLM 适配](docs/adr/003-litellm-llm-abstraction.md)
@@ -88,6 +90,7 @@ pytest tests/ -v
 - `PgVectorRetriever` + `PostgresBM25Retriever` — 向量 + 全文检索
 - `DefaultHybridRetriever` — RRF 融合
 - `CompositeReranker` — 多信号重排序
+
 ## Phase 5 实现概览
 
 ### API 层
@@ -132,6 +135,14 @@ LLM_DEFAULT_MODEL=openai/gpt-4o-mini
 
 未配置模型 Key 时，Console 仍可用，Agent 推理会失败，RAG 自动降级为关键词检索。
 
+## Phase 6 实现概览
+
+### 可视化 Console
+- `/console/` — Web 管理界面（概览、Agent 调试、API 探索、测试/压测中心等）
+- `/platform/*` — Console 后端 API
+- 开发环境免登录，打开即用
+
+## 启动与部署
 
 ```bash
 # API 服务
